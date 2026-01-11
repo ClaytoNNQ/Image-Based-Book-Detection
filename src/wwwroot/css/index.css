@@ -1,0 +1,158 @@
+﻿body {
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    height: 100vh;
+    background: black;
+    overflow: hidden;
+}
+
+video {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+}
+
+#controls {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background-color: rgba(0, 0, 0, 0.6);
+    padding: 20px;
+    border-radius: 15px; 
+    position: relative; 
+    margin-bottom: 55px;
+}
+
+#photoButton {
+    padding: 10px 20px;
+    font-size: 16px;
+    color: white;
+    background-color: #007bff;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    margin-right: 150px;
+}
+
+#photoButton:hover {
+    background-color: #0056b3;
+}
+
+#textContainer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: calc(100% - 140px);
+    background-color: rgba(255, 255, 255, 0.8);
+    border-radius: 10px;
+    padding: 10px;
+    margin-right: 140px;
+}
+
+#textBox {
+    flex: 1;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 16px;
+    color: black;
+    text-align: left;
+    white-space: normal;  /* Metnin alt satıra geçmesine izin verir */
+    word-wrap: break-word;  /* Kelimelerin satır sonunda kırılmasına izin verir */
+    resize: none;
+    width: 100%;
+}
+
+#textBox:disabled {
+    color: black;
+}
+
+#playButton {
+    padding: 10px;
+    font-size: 16px;
+    color: white;
+    background-color: #28a745;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+#playButton:hover {
+    background-color: #1e7e34;
+}
+
+#dialog-form-kitap {
+    display: none;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    background-color: rgba(255, 255, 255, 0.9); /* Mat beyaz arka plan */
+    border-radius: 10px; /* Kenarlara yumuşak köşe */
+    padding: 20px;
+    max-width: 90%;
+    max-height: 80%;
+    overflow: auto;
+    box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    z-index: 1000;
+    font-family: Arial, sans-serif;
+}
+
+#dialog-form-kitap form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+#dialog-form-kitap img {
+    width: 100%;
+    max-width: 170px; /* Resmin genişliği ayarlanabilir */
+    height: auto;
+    border-radius: 8px;
+    margin-bottom: 10px;
+    object-fit: contain; /* Resmi orantılı şekilde sığdırır */
+    max-height: 240px; /* Resmin yüksekliğini sınırla */
+}
+
+label {
+    font-weight: bold;
+    margin-bottom: 5px;
+}
+
+p {
+    font-size: 1rem;
+    margin: 0;
+    padding: 0;
+    color: #333;
+    text-align: left;
+}
+
+#dynamicImage {
+    position: absolute;
+    height: 200px;  /* Maksimum yükseklik */
+    right: 5px;
+    width: auto;    /* Orantılı genişlik */
+    object-fit: contain;  /* Görselin sığacak şekilde kırpılmasını sağlar */
+    object-fit: cover;  /* Resmin doğru şekilde kırpılması */
+}
+
+#jsonTextBox {
+    width: 600px; /* Genişlik */
+    height: 500px; /* Uzunluk */
+    font-family: monospace; /* Kod görünümü için uygun font */
+    font-size: 8px; /* Yazı boyutu */
+    padding: 10px; /* İç boşluk */
+    border: 1px solid #ccc; /* Çerçeve */
+    border-radius: 5px; /* Köşe yuvarlatma */
+}
+

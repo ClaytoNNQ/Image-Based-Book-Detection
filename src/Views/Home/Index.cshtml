@@ -1,0 +1,171 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kamera ve Fotoğraf Çekimi</title>
+    <link rel="stylesheet" href="~/css/index.css">
+</head>
+
+<body>
+
+    <video id="video" autoplay playsinline></video>
+
+    <div id="controls">
+        <button id="photoButton">Fotoğraf Çek</button>
+        <div id="textContainer">
+            <textarea id="jsonTextBox" data-name="kitap-json"
+                placeholder="JSON verisini buraya yapıştırın veya düzenleyin..."
+                style="width: 400px; height: 180px; font-family: monospace; font-size: 14px; padding: 10px; border: 1px solid #ccc; border-radius: 5px; resize: none;">
+    </textarea>
+        </div>
+        <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/3/35/Tux.svg/1200px-Tux.svg.png" alt="Image"
+            id="dynamicImage" />
+        <div id="uploadPanel">
+            <label for="fileUpload" style="font-weight: bold; color: white;">Fotoğraf Yükle:</label>
+            <input type="file" id="fileUpload" accept="image/*" /><button id="uploadButton"
+                style="font-weight: bold; color: white; background-color: #007BFF; padding: 10px 20px; cursor: pointer;">Yükle</button>
+        </div>
+    </div>
+
+    <canvas id="canvas" style="display:none;"></canvas>
+
+    <script>
+        const video = document.getElementById('video');
+        const canvas = document.getElementById('canvas');
+        const context = canvas.getContext('2d');
+        const photoButton = document.getElementById('photoButton');
+        const uploadPanel = document.getElementById('uploadPanel');
+        const fileUpload = document.getElementById('fileUpload');
+        const uploadButton = document.getElementById('uploadButton');
+
+        let islemdevam = false;
+
+        function startcam() {
+            var video = document.getElementById('video');
+            var mediaConfig = { video: true };
+            var errBack = function (e) {
+                console.log('An error has occurred!', e)
+            };
+            if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+                navigator.mediaDevices.getUserMedia(mediaConfig).then(function (stream) {
+                    video.src = window.URL.createObjectURL(stream);
+                    video.play();
+                });
+            }
+            else if (navigator.getUserMedia) { 
+                navigator.getUserMedia(mediaConfig, function (stream) {
+                    video.src = stream;
+                    video.play();
+                }, errBack);
+            } else if (navigator.webkitGetUserMedia) {
+                navigator.webkitGetUserMedia(mediaConfig, function (stream) {
+                    video.src = window.webkitURL.createObjectURL(stream);
+                    video.play();
+                }, errBack);
+            } else if (navigator.mozGetUserMedia) {
+                navigator.mozGetUserMedia(mediaConfig, function (stream) {
+                    video.src = window.URL.createObjectURL(stream);
+                    video.play();
+                }, errBack);
+            };
+
+        };
+        startcam(); 
+
+        
+
+
+        photoButton.addEventListener('click', () => {
+            if (islemdevam) {
+                alert("İşlem devam ediyor, lütfen bekleyiniz.");
+                return false;
+            }
+            islemdevam = true;
+
+
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            canvas.toBlob((blob) => {
+                kaydet(blob);
+            }, 'image/png');
+        });
+
+        function kaydet(blob) {
+            const formData = new FormData();
+            formData.append('Image', blob, 'photo.png');
+
+            $('#photoButton').text("Lütfen Bekleyiniz...");
+
+            $.ajax({
+                type: 'POST',
+                url: '@Url.Action("ProcessImage", "Home")',
+                data: formData,
+                processData: false,
+                contentType: false,
+            })
+                .done(function (result) {
+                    if (result.success) {
+
+                        const unknownKey = Object.keys(result.data.result)[0];
+                        const value = result.data.result[unknownKey];
+
+                        $('#jsonTextBox').val(JSON.stringify(value, null, 4));
+                        $('#dynamicImage').attr('src', value.cover.large);
+                    }
+                    else {
+                        alert(result.message);
+                    }
+                })
+                .fail(function (result) {
+                    alert("Hata: " + result.message);
+                })
+                .always(function () {
+                    $('#photoButton').text("Fotoğraf Çek");
+                    islemdevam = false;
+                });
+        }
+
+        uploadButton.addEventListener('click', () => {
+            const file = fileUpload.files[0];
+
+            if (file) {
+                const formData = new FormData();
+                formData.append('Image', file, file.name);
+
+                $.ajax({
+                    type: 'POST',
+                    url: '@Url.Action("ProcessImage", "Home")',
+                    data: formData,
+                    processData: false,
+                    contentType: false,
+                })
+                    .done(function (result) {
+                        if (result.success) {
+
+                            const unknownKey = Object.keys(result.data.result)[0];
+                            const value = result.data.result[unknownKey];
+
+                            $('#jsonTextBox').val(JSON.stringify(value, null, 4));
+                            $('#dynamicImage').attr('src', value.cover.large);
+
+                        } else {
+                            alert(result.message);
+                        }
+                    })
+                    .fail(function (result) {
+                        alert("Hata: " + result.message);
+                    });
+            } else {
+                alert("Lütfen bir dosya seçin.");
+            }
+        });
+    </script>
+
+</body>
+
+</html>
